@@ -62,3 +62,53 @@ export interface OrganizationsQuery {
   page: number;
   pageSize: number;
 }
+
+export interface CreateOrganizationPayload {
+  name: string;
+  organization_type: OrganizationType;
+  description?: string | null;
+  contact_phone?: string | null;
+  contact_email?: string | null;
+  address?: string | null;
+}
+
+export interface CreateOrganizationResponse {
+  success: boolean;
+  message: string;
+  code: string;
+  organization: Organization;
+}
+
+export interface CreateOrganizationAdminPayload {
+  username: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  national_id: string;
+}
+
+export interface CreateOrganizationAdminResponse {
+  success: boolean;
+  message: string;
+  code: string;
+  admin: {
+    id: number;
+    username: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+    role: string;
+    is_active: boolean;
+    must_change_password: boolean;
+  };
+  membership: {
+    id: number;
+    organization_id: number;
+    user_id: number;
+    membership_role: string;
+    is_active: boolean;
+    assigned_by: number;
+  };
+  must_change_password: boolean;
+  initial_password_note: string;
+}
