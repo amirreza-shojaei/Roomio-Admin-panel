@@ -12,6 +12,85 @@ import type {
   CreateOrganizationAdminPayload,
   CreateOrganizationAdminResponse,
 } from "../types/organization";
+
+import type {
+  OrganizationDetailResponse,
+  OrganizationAdminsResponse,
+  OrganizationUpdatePayload,
+  OrganizationStatusResponse,
+} from "../types/organization";
+
+export async function getOrganizationDetail(
+  organizationId: number,
+  signal?: AbortSignal,
+): Promise<OrganizationDetailResponse> {
+  const response = await apiRequest<OrganizationDetailResponse>(
+    `/tenants/api/v1/organizations/${organizationId}/`,
+    { signal },
+  );
+
+  if (!response.success || !response.organization) {
+    throw new Error(response.message || "دریافت اطلاعات سازمان ناموفق بود.");
+  }
+
+  return response;
+}
+
+export async function getOrganizationAdmins(
+  organizationId: number,
+  signal?: AbortSignal,
+): Promise<OrganizationAdminsResponse> {
+  const response = await apiRequest<OrganizationAdminsResponse>(
+    `/tenants/api/v1/organizations/${organizationId}/admins/`,
+    { signal },
+  );
+
+  if (!response.success || !response.admins) {
+    throw new Error(response.message || "دریافت مدیران سازمان ناموفق بود.");
+  }
+
+  return response;
+}
+
+export async function updateOrganization(
+  organizationId: number,
+  payload: OrganizationUpdatePayload,
+): Promise<OrganizationDetailResponse> {
+  const response = await apiRequest<OrganizationDetailResponse>(
+    `/tenants/api/v1/organizations/${organizationId}/`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+  );
+
+  if (!response.success || !response.organization) {
+    throw new Error(response.message || "ویرایش سازمان ناموفق بود.");
+  }
+
+  return response;
+}
+
+export async function updateOrganizationStatus(
+  organizationId: number,
+  isActive: boolean,
+): Promise<OrganizationStatusResponse> {
+  const response = await apiRequest<OrganizationStatusResponse>(
+    `/tenants/api/v1/organizations/${organizationId}/status/`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ is_active: isActive }),
+    },
+  );
+
+  if (!response.success || !response.organization) {
+    throw new Error(response.message || "تغییر وضعیت سازمان ناموفق بود.");
+  }
+
+  return response;
+}
 export async function getOrganizations(
   params: OrganizationsQuery,
   signal?: AbortSignal,
