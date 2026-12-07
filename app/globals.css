@@ -1,26 +1,90 @@
+@import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Vazirmatn", sans-serif;
+  --color-primary: var(--primary);
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-foreground: var(--ink);
+  --color-muted: var(--muted);
+  --color-border: var(--line);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --primary: #4f46e5;
+  --primary-dark: #4338ca;
+  --ink: #171a2a;
+  --muted: #6f7385;
+  --line: #e7e8ee;
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-soft: #fafafd;
+  --surface-hover: #f5f5f9;
+  --green: #16875b;
+  --amber: #b87816;
+  --red: #d74848;
+}
+
+[data-theme="dark"] {
+  --primary: #8580ff;
+  --primary-dark: #736df2;
+  --ink: #eef0f7;
+  --muted: #9ba1b3;
+  --line: #2c3141;
+  --bg: #151821;
+  --surface: #1d212c;
+  --surface-soft: #191d27;
+  --surface-hover: #292e3b;
+  --green: #55c995;
+  --amber: #e6b85c;
+  --red: #ff7b82;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-height: 100%;
+    background: var(--bg);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
