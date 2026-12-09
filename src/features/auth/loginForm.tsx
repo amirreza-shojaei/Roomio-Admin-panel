@@ -3,22 +3,15 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LockKeyhole, UserRound, AlertCircle } from "lucide-react";
-import { apiFetch } from "../../lib/api";
-import { saveSession, AuthUser, AuthTokens } from "@/src/lib/authStorage";
-
-type LoginResponse = {
-  success: boolean;
-  message: string;
-  tokens: AuthTokens;
-  user: AuthUser;
-};
+import { useAuthStore } from "./store/authStore";
 
 export function LoginForm() {
   const router = useRouter();
+  const { login } = useAuthStore();
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(true);
+  const [remember, setRemember] = useState(true); // فعلاً نگه می‌داریم برای UI
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -38,36 +31,12 @@ export function LoginForm() {
       const value = identifier.trim();
       const isEmail = value.includes("@");
 
-      const result = await apiFetch<LoginResponse>(
-        "/accounts/api/v1/login/",
-        {
-          method: "POST",
-          auth: false,
-          body: JSON.stringify({
-            [isEmail ? "email" : "username"]: value,
-            password,
-          }),
-        }
-      );
+      await login({
+        [isEmail ? "email" : "username"]: value,
+        password,
+      } as { email?: string; username?: string; password: string });
 
-      if (result.user.role !== "SUPER_ADMIN") {
-        setError("این حساب اجازه ورود به پنل سوپر ادمین را ندارد.");
-        return;
-      }
-
-      saveSession(
-        {
-          user: result.user,
-          tokens: result.tokens,
-        },
-        remember
-      );
-
-      if (result.user.must_change_password) {
-        router.replace("/change-password");
-      } else {
-        router.replace("/dashboard");
-      }
+      router.replace("/dashboard");
     } catch (err) {
       setError(
         err instanceof Error
@@ -79,8 +48,10 @@ export function LoginForm() {
     }
   }
 
+  // از اینجا به بعد JSX دقیقاً همون قبلی خودت بمونه
   return (
     <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+      {/* ... بقیه JSX بدون هیچ تغییری ... */}
       {error && (
         <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-6 text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
           <AlertCircle size={17} className="mt-0.5 shrink-0" />

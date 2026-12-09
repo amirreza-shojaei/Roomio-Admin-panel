@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { Building2, Users } from "lucide-react";
-
+import { useRouter } from "next/navigation";
 import { useOrganizationDetail } from "./hooks/useOrganizationDetail";
 import { useOrganizationAdmins } from "./hooks/useOrganizationAdmin";
 
@@ -16,7 +16,7 @@ type Tab = "overview" | "admins";
 export default function OrganizationDetail() {
   const params = useParams<{ id: string }>();
   const organizationId = Number(params.id);
-
+const router = useRouter();
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [statusLoading, setStatusLoading] = useState(false);
   const [statusError, setStatusError] = useState<string | null>(null);
@@ -100,9 +100,9 @@ export default function OrganizationDetail() {
       <OrganizationDetailHeader
         organization={organization}
         onToggleStatus={handleToggleStatus}
-        onEdit={() => {
-          window.alert("فرم ویرایش سازمان را در مرحله بعد اضافه می‌کنیم.");
-        }}
+      onEdit={() => {
+  router.push(`/organizations/${organization.id}/edit`);
+}}
         busy={statusLoading}
       />
 
@@ -149,11 +149,13 @@ export default function OrganizationDetail() {
             <OrganizationOverview organization={organization} />
           ) : (
             <OrganizationAdminsTable
-              admins={admins}
-              loading={adminsLoading}
-              error={adminsError}
-              onRetry={reloadAdmins}
-            />
+  organizationId={organizationId}
+  admins={admins}
+  loading={adminsLoading}
+  error={adminsError}
+  onRetry={reloadAdmins}
+  onRefresh={reloadAdmins}
+/>
           )}
         </div>
       </section>

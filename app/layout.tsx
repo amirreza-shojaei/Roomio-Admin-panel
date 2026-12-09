@@ -1,4 +1,4 @@
-
+import { Providers } from "@/src/providers/authProviders";
 import type { Metadata } from "next";
 import "./globals.css";
 
@@ -18,7 +18,7 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl">
       <body className="min-h-screen antialiased">
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

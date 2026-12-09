@@ -1,178 +1,268 @@
 
-import { apiRequest } from "@/src/lib/api/client";
+import { apiClient } from "@/src/lib/api/client";
 
 import type {
   OrganizationsQuery,
   OrganizationsResponse,
   OrganizationDistributionResponse,
-} from "../types/organization";
-import type {
   CreateOrganizationPayload,
   CreateOrganizationResponse,
   CreateOrganizationAdminPayload,
   CreateOrganizationAdminResponse,
-} from "../types/organization";
-
-import type {
   OrganizationDetailResponse,
   OrganizationAdminsResponse,
   OrganizationUpdatePayload,
   OrganizationStatusResponse,
+  OrganizationAdmin
 } from "../types/organization";
 
 export async function getOrganizationDetail(
   organizationId: number,
   signal?: AbortSignal,
 ): Promise<OrganizationDetailResponse> {
-  const response = await apiRequest<OrganizationDetailResponse>(
-    `/tenants/api/v1/organizations/${organizationId}/`,
-    { signal },
-  );
+  try {
+    const { data } = await apiClient.get<OrganizationDetailResponse>(
+      `/tenants/api/v1/organizations/${organizationId}/`,
+      { signal },
+    );
 
-  if (!response.success || !response.organization) {
-    throw new Error(response.message || "دریافت اطلاعات سازمان ناموفق بود.");
+    if (!data.success || !data.organization) {
+      throw new Error(
+        data.message || "دریافت اطلاعات سازمان ناموفق بود.",
+      );
+    }
+
+    return data;
+  } catch (error) {
+    throw error;
   }
-
-  return response;
 }
 
 export async function getOrganizationAdmins(
   organizationId: number,
   signal?: AbortSignal,
 ): Promise<OrganizationAdminsResponse> {
-  const response = await apiRequest<OrganizationAdminsResponse>(
+  const { data } = await apiClient.get<OrganizationAdminsResponse>(
     `/tenants/api/v1/organizations/${organizationId}/admins/`,
     { signal },
   );
 
-  if (!response.success || !response.admins) {
-    throw new Error(response.message || "دریافت مدیران سازمان ناموفق بود.");
+  if (!data.success || !data.admins) {
+    throw new Error(
+      data.message || "دریافت مدیران سازمان ناموفق بود.",
+    );
   }
 
-  return response;
+  return data;
 }
 
 export async function updateOrganization(
   organizationId: number,
   payload: OrganizationUpdatePayload,
 ): Promise<OrganizationDetailResponse> {
-  const response = await apiRequest<OrganizationDetailResponse>(
+  const { data } = await apiClient.patch<OrganizationDetailResponse>(
     `/tenants/api/v1/organizations/${organizationId}/`,
-    {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    },
+    payload,
   );
 
-  if (!response.success || !response.organization) {
-    throw new Error(response.message || "ویرایش سازمان ناموفق بود.");
+  if (!data.success || !data.organization) {
+    throw new Error(
+      data.message || "ویرایش سازمان ناموفق بود.",
+    );
   }
 
-  return response;
+  return data;
 }
 
 export async function updateOrganizationStatus(
   organizationId: number,
   isActive: boolean,
 ): Promise<OrganizationStatusResponse> {
-  const response = await apiRequest<OrganizationStatusResponse>(
+  const { data } = await apiClient.patch<OrganizationStatusResponse>(
     `/tenants/api/v1/organizations/${organizationId}/status/`,
-    {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ is_active: isActive }),
-    },
+    { is_active: isActive },
   );
 
-  if (!response.success || !response.organization) {
-    throw new Error(response.message || "تغییر وضعیت سازمان ناموفق بود.");
+  if (!data.success || !data.organization) {
+    throw new Error(
+      data.message || "تغییر وضعیت سازمان ناموفق بود.",
+    );
   }
 
-  return response;
+  return data;
 }
+
 export async function getOrganizations(
   params: OrganizationsQuery,
   signal?: AbortSignal,
 ): Promise<OrganizationsResponse> {
-  const query = new URLSearchParams({
-    page: String(params.page),
-    page_size: String(params.pageSize),
-  });
-
-  const response = await apiRequest<OrganizationsResponse>(
-    `/tenants/api/v1/organizations/?${query.toString()}`,
+  const { data } = await apiClient.get<OrganizationsResponse>(
+    "/tenants/api/v1/organizations/",
     {
-      method: "GET",
+      params: {
+        page: params.page,
+        page_size: params.pageSize,
+      },
       signal,
     },
   );
 
-  if (!response.success) {
+  if (!data.success) {
     throw new Error(
-      response.message || "دریافت سازمان‌ها ناموفق بود.",
+      data.message || "دریافت سازمان‌ها ناموفق بود.",
     );
   }
 
-  return response;
+  return data;
 }
 
 export async function getOrganizationDistribution(
   signal?: AbortSignal,
 ): Promise<OrganizationDistributionResponse> {
-  const response =
-    await apiRequest<OrganizationDistributionResponse>(
+  const { data } =
+    await apiClient.get<OrganizationDistributionResponse>(
       "/tenants/api/v1/dashboard/organization-distribution/",
-      {
-        method: "GET",
-        signal,
-      },
+      { signal },
     );
 
-  if (!response.success) {
+  if (!data.success) {
     throw new Error(
-      response.message || "دریافت آمار سازمان‌ها ناموفق بود.",
+      data.message || "دریافت آمار سازمان‌ها ناموفق بود.",
     );
   }
 
-  return response;
+  return data;
 }
 
 export async function createOrganization(
   payload: CreateOrganizationPayload,
 ): Promise<CreateOrganizationResponse> {
-  const response = await apiRequest<CreateOrganizationResponse>(
+  const { data } = await apiClient.post<CreateOrganizationResponse>(
     "/tenants/api/v1/organizations/",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    },
+    payload,
   );
 
-  if (!response.success || !response.organization) {
-    throw new Error(response.message || "ثبت سازمان انجام نشد.");
+  if (!data.success || !data.organization) {
+    throw new Error(
+      data.message || "ثبت سازمان انجام نشد.",
+    );
   }
 
-  return response;
+  return data;
 }
 
 export async function createOrganizationAdmin(
   organizationId: number,
   payload: CreateOrganizationAdminPayload,
 ): Promise<CreateOrganizationAdminResponse> {
-  const response = await apiRequest<CreateOrganizationAdminResponse>(
-    `/tenants/api/v1/organizations/${organizationId}/admins/`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    },
-  );
+  const { data } =
+    await apiClient.post<CreateOrganizationAdminResponse>(
+      `/tenants/api/v1/organizations/${organizationId}/admins/`,
+      payload,
+    );
 
-  if (!response.success || !response.admin) {
-    throw new Error(response.message || "ساخت مدیر سازمان انجام نشد.");
+  if (!data.success || !data.admin) {
+    throw new Error(
+      data.message || "ساخت مدیر سازمان انجام نشد.",
+    );
   }
 
-  return response;
+  return data;
+}
+
+export interface OrganizationAdminDetailResponse {
+  success: boolean;
+  message: string;
+  code: string;
+  organization: {
+    id: number;
+    name: string;
+    is_active: boolean;
+  };
+  admin: OrganizationAdminDetail;
+}
+
+export interface OrganizationAdminDetail extends OrganizationAdmin {
+  role: string;
+}
+
+export interface UpdateOrganizationAdminPayload {
+  username?: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+}
+
+export interface UpdateOrganizationAdminResponse {
+  success: boolean;
+  message: string;
+  code: string;
+  admin: OrganizationAdminDetail;
+}
+
+export interface OrganizationAdminStatusResponse {
+  success: boolean;
+  message: string;
+  code: string;
+  membership: {
+    id: number;
+    organization_id: number;
+    user_id: number;
+    membership_role: string;
+    is_active: boolean;
+    assigned_by: number | null;
+    created_at?: string;
+    updated_at?: string;
+  };
+}
+
+export async function getOrganizationAdminDetail(
+  organizationId: number,
+  adminId: number,
+  signal?: AbortSignal,
+): Promise<OrganizationAdminDetailResponse> {
+  const { data } = await apiClient.get<OrganizationAdminDetailResponse>(
+    `/tenants/api/v1/organizations/${organizationId}/admins/${adminId}/`,
+    { signal },
+  );
+
+  if (!data.success || !data.admin) {
+    throw new Error(data.message || "دریافت اطلاعات مدیر ناموفق بود.");
+  }
+
+  return data;
+}
+
+export async function updateOrganizationAdmin(
+  organizationId: number,
+  adminId: number,
+  payload: UpdateOrganizationAdminPayload,
+): Promise<UpdateOrganizationAdminResponse> {
+  const { data } = await apiClient.patch<UpdateOrganizationAdminResponse>(
+    `/tenants/api/v1/organizations/${organizationId}/admins/${adminId}/`,
+    payload,
+  );
+
+  if (!data.success || !data.admin) {
+    throw new Error(data.message || "ویرایش اطلاعات مدیر ناموفق بود.");
+  }
+
+  return data;
+}
+
+export async function updateOrganizationAdminStatus(
+  organizationId: number,
+  adminId: number,
+  isActive: boolean,
+): Promise<OrganizationAdminStatusResponse> {
+  const { data } = await apiClient.patch<OrganizationAdminStatusResponse>(
+    `/tenants/api/v1/organizations/${organizationId}/admins/${adminId}/status/`,
+    { is_active: isActive },
+  );
+
+  if (!data.success || !data.membership) {
+    throw new Error(data.message || "تغییر دسترسی مدیر ناموفق بود.");
+  }
+
+  return data;
 }
