@@ -84,18 +84,6 @@ export function Header({
       </div>
 
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          disabled
-          className="hidden h-[38px] w-[230px] items-center gap-2 rounded-lg border border-border bg-background px-3 text-right text-xs text-muted sm:flex"
-        >
-          <Search size={17} />
-          <span className="flex-1">جست‌وجو...</span>
-          <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 text-[10px]">
-            ⌘ K
-          </kbd>
-        </button>
-
         <div className="flex h-[38px] items-center rounded-lg border border-border bg-background p-1">
           <button
             onClick={() => onThemeChange("light")}

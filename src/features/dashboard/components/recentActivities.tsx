@@ -49,14 +49,6 @@ export default function RecentActivities({
             آخرین رویدادهای مدیریتی
           </p>
         </div>
-
-        <Link
-          href="/activities"
-          className="flex items-center gap-1 text-[11px] font-bold text-primary"
-        >
-          مشاهده همه
-          <ArrowLeft size={14} />
-        </Link>
       </div>
 
       <div className="divide-y divide-border">
